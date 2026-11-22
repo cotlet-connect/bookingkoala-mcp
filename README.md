@@ -1,32 +1,73 @@
-# How to connect BookingKoala to Claude Code, ChatGPT and any AI agent
+# BookingKoala API integration and MCP server: connect BookingKoala to ChatGPT, Claude and any AI agent
 
-**Yes, Claude, ChatGPT and other AI agents can work in your BookingKoala account.** BookingKoala has no official ChatGPT or Claude app, and its integration docs point to Zapier and Make instead. Cotlet.dev connects your own signed-in BookingKoala account to any AI agent, so you can ask in plain words and the AI assigns providers, reschedules jobs and follows up on unpaid invoices for you.
+BookingKoala API integration and MCP server, unofficial, by Cotlet. Your AI works in your own signed-in BookingKoala account: bookings, quotes, customers, providers, charges and invoices, on the same screens your login opens. Cotlet has 18 ready BookingKoala tools for AI agents, and the Cloud Browser does the rest. No developer and no BookingKoala API key needed. Cotlet is independent and is not affiliated with BookingKoala.
 
-## What you can ask
+**Does BookingKoala have an API or an MCP server?** BookingKoala has no public, documented API (checked 22 Nov 2026). The API key in Settings > General > Apps and Integrations only connects its Zapier and Make apps, which give triggers such as New Booking, New Quote and Booking Charged; owners say Zapier cannot reschedule a booking or mark it as paid. "Open API" is the most-voted request on BookingKoala's idea board. BookingKoala has no MCP server and no ChatGPT or Claude app.
 
-> Book a deep clean for Maria Lopez at 42 Oak Street next Tuesday at 9 am and assign it to Carla.
+## What cleaning and home service owners ask their AI to do in BookingKoala
 
-> Who is free on Saturday afternoon? Assign the 3 unassigned jobs to them.
+| Job | Ask your AI | Make it repeat |
+|---|---|---|
+| Quote from a new lead | "Make a quote for this new lead from her message and email her the booking link. Show me first." | When a lead comes in |
+| Quotes that did not book | "List quotes sent this week that were not booked and draft a follow-up text for each. Send nothing yet." | Weekly |
+| Unassigned bookings | "Show tomorrow's unassigned bookings and suggest a provider for each. Assign them after my OK." | Daily |
+| Double bookings | "Check next week's schedule for overlapping jobs per provider and tell me which to move." | Daily |
+| Reschedule | "Move the Johnson clean to next Tuesday at 10:00 and check the provider is free." | When a customer asks |
+| Weekly numbers | "Give me last week's revenue, tips, provider pay, bookings and declined charges." | Weekly |
+| Declined charges | "List bookings with declined or pending charges and draft a message to each customer." | Daily |
+| Provider pay | "Total each provider's pay and hours from last week's bookings for payroll." | Weekly |
+| Bookings in a spreadsheet | "Put every booking from this month in a spreadsheet with customer, service, provider and price." | Your own endpoint, called from Google Sheets |
+| Review requests | "List customers whose job was completed yesterday and draft a Google review request for each. Send nothing yet." | Daily |
+| New customers to GoHighLevel | "Add this week's new BookingKoala customers to GoHighLevel as contacts with their next booking." | Your own endpoint, called from GoHighLevel or n8n |
+| Unpaid invoices | "List unpaid invoices older than 7 days and resend them after my OK." | Weekly |
+| Leaving BookingKoala | "Export all my customers, bookings, quotes and invoices before I switch to another system." | Once |
 
-> Move all of Thursday's bookings to Friday at the same times and let each customer know.
+Your AI asks you before it books, reschedules, sends a quote or an invoice, or changes anything. A refund waits for your OK on each call, and Cotlet never charges a card for you.
 
-> List customers with invoices unpaid for more than 14 days and send each one a friendly reminder.
+## Your own BookingKoala API, built with Cotlet
 
-> Which customers haven't booked in 60 days? Show their last service and total spent.
+BookingKoala gives you no public API, only Zapier and Make triggers. With Cotlet you build your own: your AI does the job once in your Cloud Browser, you save it as an endpoint, and you call it from Google Sheets, GoHighLevel, Zapier, Make, n8n, your own code.
+
+Examples you can build in a few minutes (none of them exists until you build it):
+
+| Endpoint you build | What it returns or does |
+|---|---|
+| `bookings-for-day` | bookings for a date with customer, service, provider, price and status |
+| `unassigned-bookings` | bookings that have no provider yet |
+| `open-quotes` | quotes sent but not booked, with customer and price |
+| `new-customers` | customers added since a date, with email and phone |
+| `declined-charges` | bookings with declined or pending charges |
+| `provider-pay` | pay and hours per provider for a period |
+| `weekly-summary` | revenue, tips, provider pay, bookings and ratings for a period |
+| `unpaid-invoices` | invoices with amount due and days since sent |
+| `assign-provider` | assigns a provider or team to a booking (writes only after you allow it) |
+
+Call it with your Cotlet API key, JSON in and JSON out:
+
+```bash
+curl -X POST https://cotlet.dev/api/v1/custom/bookings-for-day \
+  -H "Authorization: Bearer $COTLET_API_KEY" -H "Content-Type: application/json" -d '{}'
+```
+
+Limits: one call runs up to 90 seconds, writes wait for your consent, payments are blocked. Start here: https://cotlet.dev/app/custom-api/new?app=bookingkoala
 
 ## Connect in 2 minutes
 
-Get your API key at https://cotlet.dev/app and export it as `COTLET_API_KEY`.
+Sign up at https://cotlet.dev, sign in to BookingKoala once in your Cloud Browser, then add Cotlet to your AI.
+
+### Claude
+
+Settings → Connectors → Add custom connector, paste `https://cotlet.dev/mcp/v1` and sign in with Cotlet.dev.
+
+### ChatGPT
+
+Open Plugins in ChatGPT, choose Create as a plugin, paste `https://cotlet.dev/mcp/v1` and sign in with Cotlet.dev. No API key needed.
 
 ### Claude Code
 
 ```bash
 claude mcp add --transport http cotlet https://cotlet.dev/mcp/v1 --header "Authorization: Bearer $COTLET_API_KEY"
 ```
-
-### ChatGPT
-
-Settings → Apps → add connector URL `https://cotlet.dev/mcp/v1`, then sign in with Cotlet.dev. No API key needed.
 
 ### Cursor
 
@@ -83,113 +124,57 @@ python3 bookingkoala_agent.py tools     # list Cotlet.dev tools
 python3 bookingkoala_agent.py serve     # start the stdio MCP server (same as no argument)
 ```
 
-## Questions from BookingKoala users
-
+## Questions from BookingKoala owners
 **Does BookingKoala have an API?**
 
-BookingKoala's integration docs point to Zapier and Make for connecting other apps. Cotlet.dev works in your BookingKoala account directly, so your AI agent can read and change your bookings and customers.
+Not a public one (checked 22 Nov 2026). The API key in Settings > General > Apps and Integrations only connects Zapier and Make, and "Open API" is the most-voted request on BookingKoala's idea board. With Cotlet you build your own endpoints that work in your signed-in BookingKoala account.
 
-**How do I connect BookingKoala to ChatGPT?**
+**Can Zapier reschedule a BookingKoala booking or assign a provider?**
 
-Add Cotlet.dev as an app in ChatGPT (Settings → Apps, connector URL `https://cotlet.dev/mcp/v1`), sign in to BookingKoala once in your Cotlet.dev Cloud Browser, and ask ChatGPT in plain words. No code and no BookingKoala API key.
+BookingKoala's Zapier app gives triggers such as new bookings, quotes and charges, not those actions. With Cotlet your AI reschedules bookings, assigns providers and sends quotes after your OK, and you can call them as your own endpoints from Zapier or Make.
 
-**Is there a way to use Claude with BookingKoala?**
+**Is there an official BookingKoala MCP server or ChatGPT app?**
 
-Yes. In Claude Code run the one-line `claude mcp add` command above; in the Claude app add `https://cotlet.dev/mcp/v1` as a custom connector. Claude then works in your own BookingKoala account.
+No. BookingKoala has no MCP server and no ChatGPT or Claude app. Cotlet is unofficial and works in the ChatGPT and Claude apps and in any MCP client.
 
-**Is there a BookingKoala MCP server?**
+**How do I connect BookingKoala to GoHighLevel?**
 
-BookingKoala has no official MCP server. Cotlet.dev is a hosted MCP server that works in BookingKoala for you, 24/7, with Claude, ChatGPT, Cursor, Codex, n8n, Make and Zapier.
+Build a `new-customers` endpoint and call it from a GoHighLevel workflow, n8n or Make on a schedule. Add `bookings-for-day` to bring booking status back into GoHighLevel.
+
+**How do I add every BookingKoala booking to Google Sheets?**
+
+BookingKoala's Zapier and Make triggers add new bookings as they come. For past bookings, changes and provider pay, build a `bookings-for-day` or `provider-pay` endpoint and call it from Google Sheets.
+
+**Can AI send me a weekly summary of revenue, tips and provider pay?**
+
+Yes. Your AI reads the dashboard and charges in your account and sends you revenue, tips, provider pay, bookings and declined charges for the week.
+
+**Can AI ask for a Google review after each completed job?**
+
+It lists yesterday's completed jobs and drafts a review request for each customer. Nothing goes out until you say yes.
+
+**Can an AI agent stop double bookings?**
+
+It checks the schedule per provider for overlapping jobs and tells you which ones to move. It moves a booking only after your OK.
+
+**How do I export all my customers and bookings before I switch?**
+
+Your AI downloads your customers, bookings, quotes and invoices from the screens your login opens, so you keep everything when you move.
+
+**Is there an owner app for BookingKoala on my phone?**
+
+BookingKoala's mobile app is for providers. With Cotlet, the ChatGPT and Claude apps on your phone can check and change bookings for you.
 
 ## Find it on
 
-- [BookingKoala on Cotlet.dev](https://cotlet.dev/integrations/bookingkoala-api-mcp-server?utm_source=github&utm_medium=readme&utm_campaign=bookingkoala&utm_content=find)
+- [BookingKoala MCP server on Cotlet.dev](https://cotlet.dev/integrations/bookingkoala-api-mcp-server?utm_source=github&utm_medium=readme&utm_campaign=bookingkoala&utm_content=find)
+- [Does BookingKoala have an API or MCP server?](https://cotlet.dev/api-mcp-status/bookingkoala?utm_source=github&utm_medium=readme&utm_campaign=bookingkoala&utm_content=find)
 - [PyPI package bookingkoala-mcp](https://pypi.org/project/bookingkoala-mcp/)
-- [Odel](https://odel.app/modules/cotlet/bookingkoala)
-- [mcpbeat](https://mcpbeat.com/mcp-servers/cotlet/bookingkoala/)
-- [Step-by-step guide (PDF) on Internet Archive](https://archive.org/details/cotlet-connect-bookingkoala-to-ai-agents-guide)
 
-## Also works with
+## More home service apps on Cotlet
 
-- [Mangomint MCP](https://github.com/cotlet-connect/mangomint-mcp)
-- [Wanderlog MCP](https://github.com/cotlet-connect/wanderlog-mcp)
-- [SmugMug MCP](https://github.com/cotlet-connect/smugmug-mcp)
-- [Garmin Connect MCP](https://github.com/cotlet-connect/garmin-mcp)
-- [Housecall Pro MCP](https://github.com/cotlet-connect/housecall-pro-mcp)
-- [Medium MCP](https://github.com/cotlet-connect/medium-mcp)
-- [Crexi MCP](https://github.com/cotlet-connect/crexi-mcp)
-- [DistroKid MCP](https://github.com/cotlet-connect/distrokid-mcp)
-- [LinkedIn MCP](https://github.com/cotlet-connect/linkedin-mcp)
-- [EstimateOne MCP](https://github.com/cotlet-connect/estimateone-mcp)
-- [Google Search Console MCP](https://github.com/cotlet-connect/google-search-console-mcp)
-- [Lichess MCP](https://github.com/cotlet-connect/lichess-mcp)
-- [Strava MCP](https://github.com/cotlet-connect/strava-mcp)
-- [StreamElements MCP](https://github.com/cotlet-connect/streamelements-mcp)
-- [Meetup MCP](https://github.com/cotlet-connect/meetup-mcp)
-- [AccuRanker MCP](https://github.com/cotlet-connect/accuranker-mcp)
-- [GetYourGuide MCP](https://github.com/cotlet-connect/getyourguide-mcp)
-- [Idealista MCP](https://github.com/cotlet-connect/idealista-mcp)
-- [Riverside MCP](https://github.com/cotlet-connect/riverside-mcp)
-- [Udemy MCP](https://github.com/cotlet-connect/udemy-mcp)
-- [Faire MCP](https://github.com/cotlet-connect/faire-mcp)
-- [Teachable MCP](https://github.com/cotlet-connect/teachable-mcp)
-- [Vagaro MCP](https://github.com/cotlet-connect/vagaro-mcp)
-- [Buildertrend MCP](https://github.com/cotlet-connect/buildertrend-mcp)
-- [Zoopla MCP](https://github.com/cotlet-connect/zoopla-mcp)
-- [Dribbble MCP](https://github.com/cotlet-connect/dribbble-mcp)
-- [Hostelworld MCP](https://github.com/cotlet-connect/hostelworld-mcp)
-- [Mashvisor MCP](https://github.com/cotlet-connect/mashvisor-mcp)
-- [Rent Manager MCP](https://github.com/cotlet-connect/rent-manager-mcp)
-- [ThriveCart MCP](https://github.com/cotlet-connect/thrivecart-mcp)
-- [Fresha MCP](https://github.com/cotlet-connect/fresha-mcp)
-- [Booksy MCP](https://github.com/cotlet-connect/booksy-mcp)
-- [Milanote MCP](https://github.com/cotlet-connect/milanote-mcp)
-- [Partiful MCP](https://github.com/cotlet-connect/partiful-mcp)
-- [Contractor Foreman MCP](https://github.com/cotlet-connect/contractor-foreman-mcp)
-- [Pixieset MCP](https://github.com/cotlet-connect/pixieset-mcp)
-- [GlossGenius MCP](https://github.com/cotlet-connect/glossgenius-mcp)
 - [ZenMaid MCP](https://github.com/cotlet-connect/zenmaid-mcp)
-- [AroFlo MCP](https://github.com/cotlet-connect/aroflo-mcp)
-- [Simpro MCP](https://github.com/cotlet-connect/simpro-mcp)
-- [Workiz MCP](https://github.com/cotlet-connect/workiz-mcp)
-- [Kickserv MCP](https://github.com/cotlet-connect/kickserv-mcp)
+- [Housecall Pro MCP](https://github.com/cotlet-connect/housecall-pro-mcp)
 - [Service Autopilot MCP](https://github.com/cotlet-connect/service-autopilot-mcp)
-- [Boulevard MCP](https://github.com/cotlet-connect/boulevard-mcp)
-- [Mindbody MCP](https://github.com/cotlet-connect/mindbody-mcp)
-- [Meevo MCP](https://github.com/cotlet-connect/meevo-mcp)
-- [DaySmart MCP](https://github.com/cotlet-connect/daysmart-mcp)
-- [Acuity Scheduling MCP](https://github.com/cotlet-connect/acuity-scheduling-mcp)
-- [Jane App MCP](https://github.com/cotlet-connect/jane-app-mcp)
-- [FieldEdge MCP](https://github.com/cotlet-connect/fieldedge-mcp)
-- [Phorest MCP](https://github.com/cotlet-connect/phorest-mcp)
-- [DINGG MCP](https://github.com/cotlet-connect/dingg-mcp)
-- [Invoice Simple MCP](https://github.com/cotlet-connect/invoice-simple-mcp)
-- [PhotoShelter MCP](https://github.com/cotlet-connect/photoshelter-mcp)
-- [RazorSync MCP](https://github.com/cotlet-connect/razorsync-mcp)
-- [ShootProof MCP](https://github.com/cotlet-connect/shootproof-mcp)
-- [Invoice2go MCP](https://github.com/cotlet-connect/invoice2go-mcp)
-- [Appointy MCP](https://github.com/cotlet-connect/appointy-mcp)
-- [Contractor+ MCP](https://github.com/cotlet-connect/contractor-plus-mcp)
-- [Petpooja MCP](https://github.com/cotlet-connect/petpooja-mcp)
-- [Teachers Pay Teachers MCP](https://github.com/cotlet-connect/teachers-pay-teachers-mcp)
-- [Bloom MCP](https://github.com/cotlet-connect/bloom-mcp)
-- [AestheticsPro MCP](https://github.com/cotlet-connect/aestheticspro-mcp)
-- [Club OS MCP](https://github.com/cotlet-connect/club-os-mcp)
-- [EZ Lawn Biller MCP](https://github.com/cotlet-connect/ez-lawn-biller-mcp)
-- [Eversports Studio Manager MCP](https://github.com/cotlet-connect/eversports-studio-manager-mcp)
-- [Exercise.com MCP](https://github.com/cotlet-connect/exercise-com-mcp)
-- [Gymdesk MCP](https://github.com/cotlet-connect/gymdesk-mcp)
-- [Iris Works MCP](https://github.com/cotlet-connect/iris-works-mcp)
-- [CoachingPortal MCP](https://github.com/cotlet-connect/coachingportal-mcp)
-- [CrewNest MCP](https://github.com/cotlet-connect/crewnest-mcp)
-- [Paired Plus MCP](https://github.com/cotlet-connect/paired-plus-mcp)
-- [ClubReady MCP](https://github.com/cotlet-connect/clubready-mcp)
+- [Tradify MCP](https://github.com/cotlet-connect/tradify-mcp)
 - [Joist MCP](https://github.com/cotlet-connect/joist-mcp)
-- [Trainerize MCP](https://github.com/cotlet-connect/trainerize-mcp)
-- [All apps connected through Cotlet.dev](https://github.com/cotlet-connect)
-
----
-
-More: https://cotlet.dev/integrations/bookingkoala-api-mcp-server?utm_source=github&utm_medium=readme&utm_campaign=bookingkoala
-
-Start free: https://cotlet.dev/signup?app=bookingkoala&utm_source=github&utm_medium=readme&utm_campaign=bookingkoala
