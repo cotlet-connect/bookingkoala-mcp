@@ -240,7 +240,7 @@ As an API endpoint: Yes. Save the comparison as an endpoint in Cotlet and call i
 
 #### How do I automate weekly cleaner pay from BookingKoala time logs and send the payouts?
 
-Partly. BookingKoala has Booking Time Logs and a Provider payments section. With Cotlet, your agent totals each provider's hours and pay for the week in your signed-in account and gives you a table. Cotlet does not send the payouts, you do that in BookingKoala.
+Partly. BookingKoala has Booking Time Logs and a Provider payments section. With Cotlet, your agent totals each provider's hours and pay every week in your signed-in account and gives you a table or Google Sheet. An automation can run it weekly in the cloud. Cotlet does not send the payouts, you do that yourself.
 
 Ask your agent: "Total each provider's hours and pay in BookingKoala for last week from the Booking Time Logs and give me a table for payroll."
 
@@ -264,7 +264,7 @@ Ask your agent: "Read my customers from ZenMaid, build a BookingKoala import fil
 
 #### How do I move off BookingKoala without losing my domain, my Google ranking or my customer data?
 
-Partly. Cotlet cannot transfer a domain or move Google rankings. With Cotlet, your agent exports customers, providers and bookings from your signed-in BookingKoala and lists the pages and forms on your site that point to it.
+Partly. Cotlet cannot transfer a domain or move Google rankings. With Cotlet, your agent exports customers, providers and bookings from your signed-in BookingKoala and lists the pages and forms on your site that point to it. It only reads.
 
 Ask your agent: "Export my BookingKoala customers and bookings and list the pages on my website that embed BookingKoala forms or link to it."
 
